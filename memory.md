@@ -35,6 +35,13 @@
 - Codex automation `clues-by-sam` runs daily at 11:15 as a health check and failure retry for the primary macOS launchd run at 10:45.
 - It skips duplicate fetching when the 10:45 run succeeded and the repo is clean and synchronized; otherwise it invokes `/Users/zhaobingkun/dev/Python/spider/run_cluesbysam_daily.sh` and verifies the push/live result.
 
+## 2026-12-19 Worker AdSense interaction & spoofed-Chrome IVT hardening
+
+- Upgraded `src/worker.mjs` to rewrite the inline AdSense loader on HTML responses without modifying 400+ static HTML files or affecting normal countries/SEO crawlers.
+- `adsbygoogle.js` now loads only on canonical `cluesbysam.net`, non-404 pages, non-`data-adsense="off"` pages, non-automated browsers (`webdriver`/headless), non-Android-WebView, and only after **meaningful user interaction (click/keydown or ≥ 150px scroll) AND ≥ 4s active foreground visibility** (removed the 8s no-interaction fallback).
+- Spoofed modern Chrome UAs (`Chrome/120+`, excluding verified/known bots) missing `Sec-Fetch-Dest`/`Sec-Fetch-Mode` still receive HTTP 200 HTML for SEO safety, but are tagged `data-adsense="off"` / `data-cbs-bot-gate="1"` so they never trigger AdSense.
+- Verified Worker syntax, build (`build_cloudflare_worker.py`), injected client script syntax, normal/spoofed/Googlebot routing behavior, and `verify_site.py`.
+
 ## 2026-10-21 Single-page SEO routing experiment
 
 - User selected Clues after the ten-site checks. Only /game.html is changed: clearer latest-guide/archive/spoiler-free-help routes, three contextual static links, and a page-scoped auto-height override for the old game-embed card. Existing official external action and fan-made disclosure are preserved, not newly invented. No daily puzzle data or historical dates changed.
